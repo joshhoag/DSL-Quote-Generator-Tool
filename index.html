@@ -839,6 +839,14 @@
                     <button class="btn-load-rate" onclick="openRateModal()">📊 Load Rate from Manager</button>
                 </div>
 
+                <div class="form-section" id="emptySourceRow" style="display:none;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700;">
+                        <input type="checkbox" id="emptySourcePhoenix" onchange="generateQuote()" style="width:auto; margin:0;">
+                        Empty container sourced from Phoenix AZ
+                    </label>
+                    <small style="color:#666; display:block; margin-top:4px;">Adds “Empty Container Sourced From Phoenix AZ” to every export lane on the quote.</small>
+                </div>
+
                 <div class="form-section">
                     <h2>Route Details</h2>
                     <div class="form-group">
@@ -889,7 +897,7 @@
                     </div>
                     <div class="form-group">
                         <label>Fuel Surcharge (%)</label>
-                        <input type="number" id="fuelSurcharge" value="57" step="0.1">
+                        <input type="number" id="fuelSurcharge" value="62" step="0.1">
                     </div>
                     <div class="form-group-with-toggle">
                         <div>
@@ -953,6 +961,17 @@
                             <input type="number" id="scaleTicketFee" placeholder="$175" step="0.01">
                         </div>
                         <button class="toggle-btn" id="scaleTicketToggleBtn" onclick="toggleScaleTicketFee()">OFF</button>
+                    </div>
+                    <div class="form-group-with-toggle">
+                        <div>
+                            <label>Drop &amp; Pick ($)</label>
+                            <input type="number" id="dropPickFee" placeholder="Enter amount" step="0.01" onchange="generateQuote()">
+                        </div>
+                        <button class="toggle-btn" id="dropPickToggleBtn" onclick="toggleDropPick()">OFF</button>
+                    </div>
+                    <div class="form-group" id="dropPickLocationGroup" style="display: none;">
+                        <label>Drop &amp; Pick Location</label>
+                        <input type="text" id="dropPickLocation" placeholder="Fills from destination" oninput="this.dataset.manual = this.value ? '1' : ''" onchange="generateQuote()">
                     </div>
                 </div>
 
@@ -1258,7 +1277,7 @@
             
             // Reset fields
             document.getElementById('toLocation').value = '';
-            document.getElementById('fuelSurcharge').value = '57';
+            document.getElementById('fuelSurcharge').value = '62';
             document.getElementById('importSteamshipLine').value = '';
             document.getElementById('importContainerType').value = '';
             
@@ -1316,6 +1335,8 @@
             document.getElementById('scaleTicketFee').value = '';
             document.getElementById('scaleTicketToggleBtn').classList.remove('active');
             document.getElementById('scaleTicketToggleBtn').textContent = 'OFF';
+            setDropPick(false);
+            document.getElementById('emptySourcePhoenix').checked = false;
 
             // Update triaxle placeholder based on mode
             const triaxleInput = document.getElementById('triaxleSurcharge');
@@ -1453,8 +1474,8 @@
                 // Show liveUnload in local mode
                 if (liveUnloadContainer) liveUnloadContainer.style.display = 'block';
                 
-                // Set fuel surcharge to 57% for LOCAL mode
-                document.getElementById('fuelSurcharge').value = '57';
+                // Set fuel surcharge to 62% for LOCAL mode
+                document.getElementById('fuelSurcharge').value = '62';
                 
                 // Set default chassis fee to $50 for LOCAL mode
                 document.getElementById('chassisRate').value = '50.00';
@@ -1722,15 +1743,15 @@
                     rateData.local = {
                         description: "Local Shipments (Phoenix CY to Local Destinations)",
                         rates: [
-                            { destination: "Phoenix, AZ", baseRate: 250.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 392.50 },
-                            { destination: "Chandler/Mesa/Tempe/Gilbert, AZ", baseRate: 295.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 463.15 },
-                            { destination: "Tucson, AZ", baseRate: 785.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 1232.45 },
-                            { destination: "Nogales, AZ", baseRate: 1160.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 1821.20 },
-                            { destination: "Albuquerque, NM / Belen, NM / El Paso, TX", baseRate: 2095.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 3289.15 },
-                            { destination: "Casa Grande, AZ", baseRate: 595.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 934.15 },
-                            { destination: "Maricopa, AZ", baseRate: 475.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 745.75 },
-                            { destination: "Eloy, AZ", baseRate: 595.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 934.15 },
-                            { destination: "Prescott, AZ", baseRate: 785.00, fuelSurcharge: 57, hazmat: 0.00, noReefer: 0.00, totalRate: 1232.45 }
+                            { destination: "Phoenix, AZ", baseRate: 250.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 405.00 },
+                            { destination: "Chandler/Mesa/Tempe/Gilbert, AZ", baseRate: 295.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 477.90 },
+                            { destination: "Tucson, AZ", baseRate: 785.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 1271.70 },
+                            { destination: "Nogales, AZ", baseRate: 1160.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 1879.20 },
+                            { destination: "Albuquerque, NM / Belen, NM / El Paso, TX", baseRate: 2095.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 3393.90 },
+                            { destination: "Casa Grande, AZ", baseRate: 595.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 963.90 },
+                            { destination: "Maricopa, AZ", baseRate: 475.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 769.50 },
+                            { destination: "Eloy, AZ", baseRate: 595.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 963.90 },
+                            { destination: "Prescott, AZ", baseRate: 785.00, fuelSurcharge: 62, hazmat: 0.00, noReefer: 0.00, totalRate: 1271.70 }
                         ]
                     };
                     localStorage.setItem('dsl_rates', JSON.stringify(rateData));
@@ -2948,7 +2969,7 @@
                 }
                 const transportRate = parseFloat(modalRateInfo.baseRate) + customAmount;
                 document.getElementById('transportRate').value = transportRate.toFixed(2);
-                const fuelSurcharge = customQuoteMode ? 57 : parseFloat(modalRateInfo.fuelSurcharge);
+                const fuelSurcharge = customQuoteMode ? 62 : parseFloat(modalRateInfo.fuelSurcharge);
                 console.log('   Setting fuel surcharge to:', fuelSurcharge);
                 document.getElementById('fuelSurcharge').value = fuelSurcharge;
             } else if (modalMode === 'railRampExport') {
@@ -2979,7 +3000,7 @@
                 document.getElementById('toLocation').value = document.getElementById('modalRailRamp').value;
                 const transportRate = parseFloat(modalRateInfo.baseRate) + customAmount;
                 document.getElementById('transportRate').value = transportRate.toFixed(2);
-                document.getElementById('fuelSurcharge').value = customQuoteMode ? 57 : parseFloat(modalRateInfo.fuelSurcharge);
+                document.getElementById('fuelSurcharge').value = customQuoteMode ? 62 : parseFloat(modalRateInfo.fuelSurcharge);
             } else if (modalMode === 'local') {
                 // Local mode - update TO location and rates
                 const customLocField = document.getElementById('customQuoteDelivery');
@@ -2993,8 +3014,8 @@
                 }
                 const transportRate = parseFloat(modalRateInfo.baseRate) + customAmount;
                 document.getElementById('transportRate').value = transportRate.toFixed(2);
-                // Use 57% for custom quote mode, otherwise use the loaded rate's FSC
-                const fuelSurcharge = customQuoteMode ? 57 : parseFloat(modalRateInfo.fuelSurcharge);
+                // Use 62% for custom quote mode, otherwise use the loaded rate's FSC
+                const fuelSurcharge = customQuoteMode ? 62 : parseFloat(modalRateInfo.fuelSurcharge);
                 document.getElementById('fuelSurcharge').value = fuelSurcharge;
                 document.getElementById('importContainerType').value = customQuoteMode ? '' : (modalRateInfo.containerType || '');
 
@@ -3026,8 +3047,8 @@
                 }
                 const transportRate = parseFloat(modalRateInfo.baseRate) + customAmount;
                 document.getElementById('transportRate').value = transportRate.toFixed(2);
-                // Use 57% for custom quote mode, otherwise use the loaded rate's FSC
-                const fuelSurcharge = customQuoteMode ? 57 : (parseFloat(modalRateInfo.fsc) * 100);
+                // Use 62% for custom quote mode, otherwise use the loaded rate's FSC
+                const fuelSurcharge = customQuoteMode ? 62 : (parseFloat(modalRateInfo.fsc) * 100);
                 document.getElementById('fuelSurcharge').value = fuelSurcharge.toFixed(1);
                 document.getElementById('importSteamshipLine').value = customQuoteMode ? '' : (modalRateInfo.steamshipLine || '');
                 document.getElementById('importContainerType').value = customQuoteMode ? '' : (modalRateInfo.containerType || '');
@@ -3132,6 +3153,66 @@
             }
         }
 
+        // ---- Drop & Pick and dollar-valued custom fields (main lane only) ----
+        // A custom value like "150" or "$1,250.00" is a charge; anything else is a text line.
+        function parseDollar(v) {
+            const s = String(v).trim();
+            return /^\$?\s*(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s) ? parseFloat(s.replace(/[$,\s]/g, '')) : null;
+        }
+        function customChargeList(o) {
+            if (o) return [];
+            return customFields.filter(f => parseDollar(f.value) !== null)
+                .map(f => ({ name: f.name, amount: parseDollar(f.value) }));
+        }
+        function customTextLines() {
+            return customFields.filter(f => parseDollar(f.value) === null).map(f => `${f.name}: ${f.value}`);
+        }
+        function dropPickCharge(o, location) {
+            if (o || !document.getElementById('dropPickToggleBtn').classList.contains('active')) return null;
+            const amount = parseFloat(document.getElementById('dropPickFee').value) || 0;
+            if (amount <= 0) return null;
+            return { amount, location: document.getElementById('dropPickLocation').value.trim() || location };
+        }
+        // Fuel surcharge applies to Drop & Pick; custom charges are flat
+        function extraChargesTotal(o, fscPercent) {
+            const dp = dropPickCharge(o, '');
+            const dpTotal = dp ? dp.amount * (1 + (parseFloat(fscPercent) || 0) / 100) : 0;
+            return customChargeList(o).reduce((sum, c) => sum + c.amount, dpTotal);
+        }
+        // One table row per extra charge; "columns" repeats the amount for the truck/rail comparison
+        function extraChargeRows(o, location, columns) {
+            const row = (label, amount) => `<tr><td>${label}</td>` +
+                `<td style="text-align:right; font-weight:bold;">$${amount.toFixed(2)}</td>`.repeat(columns || 1) + '</tr>';
+            const dp = dropPickCharge(o, location);
+            const rows = dp ? [row(`Drop &amp; Pick &ndash; ${dp.location} <span class="service-desc">(plus fuel surcharge)</span>`, dp.amount)] : [];
+            return rows.concat(customChargeList(o).map(c => row(c.name, c.amount))).join('');
+        }
+
+        // Location follows the destination (pickup city on export tabs) until typed over
+        function syncDropPickLocation() {
+            const el = document.getElementById('dropPickLocation');
+            if (!el || el.dataset.manual) return;
+            const isExport = currentMode === 'export' || currentMode === 'railExport' || currentMode === 'railRampExport';
+            el.value = document.getElementById(isExport ? 'fromLocation' : 'toLocation').value;
+        }
+
+        function setDropPick(on) {
+            const btn = document.getElementById('dropPickToggleBtn');
+            btn.classList.toggle('active', on);
+            btn.textContent = on ? 'ON' : 'OFF';
+            document.getElementById('dropPickLocationGroup').style.display = on ? 'block' : 'none';
+            if (!on) {
+                document.getElementById('dropPickFee').value = '';
+                document.getElementById('dropPickLocation').value = '';
+                document.getElementById('dropPickLocation').dataset.manual = '';
+            }
+        }
+
+        function toggleDropPick() {
+            setDropPick(!document.getElementById('dropPickToggleBtn').classList.contains('active'));
+            generateQuote();
+        }
+
         function addCustomField() {
             const name = document.getElementById('customFieldName').value.trim();
             const value = document.getElementById('customFieldValue').value.trim();
@@ -3177,7 +3258,7 @@
         }
         // The rate-validity disclaimer, shown as a yellow banner so it stands out.
         function validityNote() {
-            return '<div class="validity-banner">This quotation is valid for 30 days from the date issued. Rates are subject to change thereafter.</div>';
+            return '<div class="validity-banner">This quotation is valid for 60 days from the date issued. Rates are subject to change thereafter.</div>';
         }
 
 
@@ -3195,7 +3276,7 @@
             
             // Check if this location has drop/pick free
             const exportRate = (rateData.export && rateData.export.rates) ? rateData.export.rates.find(r => r.destination === fromCity) : null;
-            const hasDropPickFree = exportRate && exportRate.dropPickFree;
+            const hasDropPickFree = exportRate && exportRate.dropPickFree && !dropPickCharge(o, fromCity);
             const laneFreeStorage = exportRate ? !!exportRate.freeStorage : true;
             
             // Calculate totals for export
@@ -3214,7 +3295,7 @@
             const gensetNum = gensetSurchargeValue ? parseFloat(gensetSurchargeValue) : 0;
             const scaleTicketValue = surchargeVal(o, 'scaleTicket', 'scaleTicketFee');
             const scaleTicketNum = scaleTicketValue ? parseFloat(scaleTicketValue) : 0;
-            const totalExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum).toFixed(2);
+            const totalExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum + extraChargesTotal(o, fuelSurcharge)).toFixed(2);
             
             const quoteHTML = `
                 <div class="quote-header">
@@ -3231,7 +3312,8 @@
                 
                 <div class="route-info">
                     <div class="route-from-to">${fromCity.toUpperCase()} &rarr; ${toLocation.toUpperCase()}</div>
-                    <div class="route-type">Empty Container Return to LA/LB</div>
+                    <div class="route-type">Loaded Container to LA/LGB</div>
+                    ${emptySourceLine()}
                 </div>
                 
                 <table class="quote-table">
@@ -3294,10 +3376,11 @@
                         ` : ''}
                         ${scaleTicketValue ? `
                         <tr>
-                            <td>Scale Ticket Fee <span class="service-desc">(light or heavy)</span></td>
+                            <td>Scale Ticket Fee <span class="service-desc">(light and heavy)</span></td>
                             <td>$${scaleTicketValue}</td>
                         </tr>
                         ` : ''}
+                        ${extraChargeRows(o, fromCity)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td>$${totalExportCost}</td>
@@ -3317,6 +3400,7 @@
                             triaxleSurchargeValue ? `Triaxle Surcharge – $${triaxleSurchargeValue}` : '',
                             hazmatSurchargeValue ? `Hazmat Surcharge – $${hazmatSurchargeValue}` : '',
                             (document.getElementById('maxCargoToggleBtn').classList.contains('active') && document.getElementById('maxCargoWeight').value) ? `Max Cargo Weight: ${document.getElementById('maxCargoWeight').value} lbs` : ''
+                            , ...customTextLines()
                         ].filter(Boolean).join(' - ')}
                     </div>
                 </div>
@@ -3347,7 +3431,7 @@
             
             // Check if this location has drop/pick free (sourced from Rail Export rates)
             const railRate = (rateData.exportRail && rateData.exportRail.rates) ? rateData.exportRail.rates.find(r => r.destination === fromCity) : null;
-            const hasDropPickFree = railRate && railRate.dropPickFree;
+            const hasDropPickFree = railRate && railRate.dropPickFree && !dropPickCharge(o, fromCity);
             const laneFreeStorage = railRate ? !!railRate.freeStorage : true;
             
             // Calculate totals
@@ -3366,7 +3450,7 @@
             const gensetNum = gensetSurchargeValue ? parseFloat(gensetSurchargeValue) : 0;
             const scaleTicketValue = surchargeVal(o, 'scaleTicket', 'scaleTicketFee');
             const scaleTicketNum = scaleTicketValue ? parseFloat(scaleTicketValue) : 0;
-            const totalExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum).toFixed(2);
+            const totalExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum + extraChargesTotal(o, fuelSurcharge)).toFixed(2);
             
             const quoteHTML = `
                 <div class="quote-header">
@@ -3384,6 +3468,7 @@
                 <div class="route-info">
                     <div class="route-from-to">${fromCity.toUpperCase()} &rarr; ${toLocation.toUpperCase()}</div>
                     <div class="route-type">Export via Rail to LA/LB</div>
+                    ${emptySourceLine()}
                 </div>
                 
                 <table class="quote-table">
@@ -3446,10 +3531,11 @@
                         ` : ''}
                         ${scaleTicketValue ? `
                         <tr>
-                            <td>Scale Ticket Fee <span class="service-desc">(light or heavy)</span></td>
+                            <td>Scale Ticket Fee <span class="service-desc">(light and heavy)</span></td>
                             <td>$${scaleTicketValue}</td>
                         </tr>
                         ` : ''}
+                        ${extraChargeRows(o, fromCity)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td>$${totalExportCost}</td>
@@ -3469,6 +3555,7 @@
                             triaxleSurchargeValue ? `Triaxle Surcharge – $${triaxleSurchargeValue}` : '',
                             hazmatSurchargeValue ? `Hazmat Surcharge – $${hazmatSurchargeValue}` : '',
                             (document.getElementById('maxCargoToggleBtn').classList.contains('active') && document.getElementById('maxCargoWeight').value) ? `Max Cargo Weight: ${document.getElementById('maxCargoWeight').value} lbs` : ''
+                            , ...customTextLines()
                         ].filter(Boolean).join(' - ')}
                     </div>
                 </div>
@@ -3513,7 +3600,7 @@
             const gensetNum = gensetSurchargeValue ? parseFloat(gensetSurchargeValue) : 0;
             const scaleTicketValue = surchargeVal(o, 'scaleTicket', 'scaleTicketFee');
             const scaleTicketNum = scaleTicketValue ? parseFloat(scaleTicketValue) : 0;
-            const totalRampExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum).toFixed(2);
+            const totalRampExportCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum + extraChargesTotal(o, fuelSurcharge)).toFixed(2);
 
             const quoteHTML = `
                 <div class="quote-header">
@@ -3531,6 +3618,7 @@
                 <div class="route-info">
                     <div class="route-from-to">${fromCity.toUpperCase()} &rarr; ${toLocation.toUpperCase()}</div>
                     <div class="route-type">Local Drayage Service</div>
+                    ${emptySourceLine()}
                 </div>
 
                 <table class="quote-table">
@@ -3593,10 +3681,11 @@
                         ` : ''}
                         ${scaleTicketValue ? `
                         <tr>
-                            <td>Scale Ticket Fee <span class="service-desc">(light or heavy)</span></td>
+                            <td>Scale Ticket Fee <span class="service-desc">(light and heavy)</span></td>
                             <td>$${scaleTicketValue}</td>
                         </tr>
                         ` : ''}
+                        ${extraChargeRows(o, fromCity)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td>$${totalRampExportCost}</td>
@@ -3614,6 +3703,7 @@
                             triaxleSurchargeValue ? `Triaxle Surcharge – $${triaxleSurchargeValue}` : '',
                             hazmatSurchargeValue ? `Hazmat Surcharge – $${hazmatSurchargeValue}` : '',
                             (document.getElementById('maxCargoToggleBtn').classList.contains('active') && document.getElementById('maxCargoWeight').value) ? `Max Cargo Weight: ${document.getElementById('maxCargoWeight').value} lbs` : ''
+                            , ...customTextLines()
                         ].filter(Boolean).join(' - ')}
                     </div>
                 </div>
@@ -3635,8 +3725,8 @@
             const showNF = showNotesFooter !== false;
             const toCity = o ? (o.location || '') : document.getElementById('toLocation').value;
             const transportRate = (parseFloat(o ? o.transportRate : document.getElementById('transportRate').value) || 0).toFixed(2);
-            const fuelSurchargePercent = (parseFloat(o ? o.fuelSurcharge : document.getElementById('fuelSurcharge').value) || 0);  // 57
-            const fuelSurchargeDisplay = fuelSurchargePercent.toFixed(0);  // 57 for display
+            const fuelSurchargePercent = (parseFloat(o ? o.fuelSurcharge : document.getElementById('fuelSurcharge').value) || 0);  // 62
+            const fuelSurchargeDisplay = fuelSurchargePercent.toFixed(0);  // 62 for display
             const chassisRate = (parseFloat((o ? o.chassisRate : document.getElementById('chassisRate').value) || '0') || 0).toFixed(2);
             const tankerSurchargeValue = surchargeVal(o, 'tanker', 'tankerSurcharge');
             const hazmatSurchargeValue = surchargeVal(o, 'hazmat', 'hazmatSurcharge');
@@ -3650,12 +3740,12 @@
 
             // Check if this location has drop/pick free
             const localRate = (rateData.local && rateData.local.rates) ? rateData.local.rates.find(r => r.destination === toCity) : null;
-            const hasDropPickFree = localRate && localRate.dropPickFree;
+            const hasDropPickFree = localRate && localRate.dropPickFree && !dropPickCharge(o, toCity);
             const laneFreeStorage = localRate ? !!localRate.freeStorage : true;
             
             // Calculate totals for local
             const transportRateNum = parseFloat(transportRate);
-            const fuelSurchargeNum = fuelSurchargePercent / 100;  // Convert 57 to 0.57 for calculation
+            const fuelSurchargeNum = fuelSurchargePercent / 100;  // Convert 62 to 0.62 for calculation
             const fuelSurchargeAmount = transportRateNum * fuelSurchargeNum;
             const chassisRateNum = parseFloat(chassisRate);
             const tankerNum = tankerSurchargeValue ? parseFloat(tankerSurchargeValue) : 0;
@@ -3669,7 +3759,7 @@
             const gensetNum = gensetSurchargeValue ? parseFloat(gensetSurchargeValue) : 0;
             const scaleTicketValue = surchargeVal(o, 'scaleTicket', 'scaleTicketFee');
             const scaleTicketNum = scaleTicketValue ? parseFloat(scaleTicketValue) : 0;
-            const totalLocalCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum).toFixed(2);
+            const totalLocalCost = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + hazmatNum + triaxleNum + residentialNum + reeferNum + gensetNum + scaleTicketNum + extraChargesTotal(o, fuelSurchargePercent)).toFixed(2);
             
             // Build chassis fee row if it has a value
             let chassisRow = '';
@@ -3747,7 +3837,7 @@
             if (scaleTicketValue) {
                 scaleTicketRow = `
                     <tr>
-                        <td>Scale Ticket Fee <span class="service-desc">(light or heavy)</span></td>
+                        <td>Scale Ticket Fee <span class="service-desc">(light and heavy)</span></td>
                         <td>$${scaleTicketValue}</td>
                     </tr>
                 `;
@@ -3797,6 +3887,7 @@
                         ${reeferRow}
                         ${gensetRow}
                         ${scaleTicketRow}
+                        ${extraChargeRows(o, toCity)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td>$${totalLocalCost}</td>
@@ -3816,6 +3907,7 @@
                             triaxleSurchargeValue ? `Triaxle Surcharge – $${triaxleSurchargeValue}` : '',
                             hazmatSurchargeValue ? `Hazmat Surcharge – $${hazmatSurchargeValue}` : '',
                             (maxCargoToggle && maxCargoWeight) ? `Max Cargo Weight: ${maxCargoWeight} lbs` : ''
+                            , ...customTextLines()
                         ].filter(Boolean).join(' - ')}
                     </div>
                 </div>
@@ -3834,7 +3926,7 @@
 
         function buildImportMenuQuote(customerName) {
             const toLocation = document.getElementById('toLocation').value || 'Delivery Location';
-            const fscRaw = parseFloat(document.getElementById('fuelSurcharge').value) || 57;
+            const fscRaw = parseFloat(document.getElementById('fuelSurcharge').value) || 62;
             const fscDisp = fscRaw.toFixed(0);
             const chassis = (parseFloat(document.getElementById('chassisRate').value) || 195).toFixed(2);
             const chassisNum = parseFloat(chassis);
@@ -3857,7 +3949,7 @@
             const preferred = 'APL, CMA, Cosco, Evergreen, Hamburg Sud, Hapag-Lloyd, Maersk, Matson, MSC, ONE, OOCL, Wan Hai';
 
             const tierTable = (transport) => {
-                const total = transport + (transport * fscRaw / 100) + chassisNum;
+                const total = transport + (transport * fscRaw / 100) + chassisNum + extraChargesTotal(null, fscRaw);
                 return `
                     <table class="quote-table">
                         <thead>
@@ -3879,6 +3971,7 @@
                                 <td>Chassis Fee <span class="service-desc">(flat, not daily)</span></td>
                                 <td>$${chassis}</td>
                             </tr>
+                            ${extraChargeRows(null, toLocation)}
                             <tr class="total-row">
                                 <td>Total Cost of Transportation</td>
                                 <td>$${f(total)}</td>
@@ -3887,7 +3980,7 @@
                     </table>`;
             };
 
-            const hasDropPickFree = row && row.dropPickFree;
+            const hasDropPickFree = row && row.dropPickFree && !dropPickCharge(null, toLocation);
             const laneFreeStorage = row && row.freeStorage;
 
             return `
@@ -3922,6 +4015,7 @@
                 </div>
                 ${validityNote()}<p class="note"><strong style="color:#000;">NOTE</strong>: Our chassis fee applies regardless of Steamship Line agreements.</p>
                 ${hasDropPickFree ? `<p class="note"><strong style="color:#000;">NOTE</strong>: Drop/pick in ${toLocation}: Free.</p>` : ''}
+                ${customTextLines().map(line => `<p class="note">${line}</p>`).join('')}
                 ${(laneFreeStorage && !quoteIsCustomQuote) ? `<p class="note"><strong style="color:#000;">NOTE</strong>: ${storageDays} days free storage in Phoenix CY.</p>` : ''}
                 <p class="note"><strong style="color:#000;">NOTE</strong>: For 20' dry containers on this lane weighing between 38,000 and 44,000 LBS, a triaxle fee of $${importTriaxleFee(toLocation)} would apply in place of the flat chassis fee.</p>
                 <div class="footer">
@@ -3983,7 +4077,7 @@
             const scaleTicketValue = surchargeVal(o, 'scaleTicket', 'scaleTicketFee');
             const scaleTicketNum = scaleTicketValue ? parseFloat(scaleTicketValue) : 0;
 
-            const totalCostTransportation = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + triaxleNum + hazmatNum + splitChassisNum + residentialNum + reeferNum + gensetNum + scaleTicketNum).toFixed(2);
+            const totalCostTransportation = (transportRateNum + fuelSurchargeAmount + chassisRateNum + tankerNum + triaxleNum + hazmatNum + splitChassisNum + residentialNum + reeferNum + gensetNum + scaleTicketNum + extraChargesTotal(o, fuelSurcharge)).toFixed(2);
             
             const dropLocation = document.getElementById('dropLocation').value;
             const includeStorage = document.getElementById('includeStorage').checked;
@@ -4005,7 +4099,7 @@
             const showSteamshipNote = steamshipLineValue === 'ssl' && !isExemptSteamshipNoteDestination && !isRail;
             const containerTypeValue = o ? (o.containerType || '') : (document.getElementById('importContainerType').value || '');
             const containerTypeLabel = (isRail ? RAIL_CONTAINER_LABELS : IMPORT_CONTAINER_LABELS)[containerTypeValue] || '';
-            const hasDropPickFree = importRate && importRate.dropPickFree;
+            const hasDropPickFree = importRate && importRate.dropPickFree && !dropPickCharge(o, toLocation);
             const laneFreeStorage = importRate ? !!importRate.freeStorage : true;
 
             let servicesItems = [];
@@ -4023,8 +4117,8 @@
 
             // Add custom fields to services section
             if (customFields.length > 0) {
-                customFields.forEach(field => {
-                    servicesItems.push(`${field.name}: ${field.value}`);
+                customTextLines().forEach(line => {
+                    servicesItems.push(line);
                 });
             }
 
@@ -4122,10 +4216,11 @@
                         ` : ''}
                         ${scaleTicketValue ? `
                         <tr>
-                            <td>Scale Ticket Fee <span class="service-desc">(light or heavy)</span></td>
+                            <td>Scale Ticket Fee <span class="service-desc">(light and heavy)</span></td>
                             <td>$${scaleTicketValue}</td>
                         </tr>
                         ` : ''}
+                        ${extraChargeRows(o, toLocation)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td>$${totalCostTransportation}</td>
@@ -4229,12 +4324,12 @@
                 const transportRate = parseFloat(document.getElementById('transportRate').value) || 0;
                 const fuelSurchargePercent = parseFloat(document.getElementById('fuelSurcharge').value) || 0;
                 const chassisRate = parseFloat(document.getElementById('chassisRate').value) || 0;
-                const estimatedTotal = (transportRate + (transportRate * fuelSurchargePercent / 100) + chassisRate).toFixed(2);
+                const estimatedTotal = (transportRate + (transportRate * fuelSurchargePercent / 100) + chassisRate + extraChargesTotal(null, fuelSurchargePercent)).toFixed(2);
 
                 const now = new Date();
                 const quotedDate = now.toISOString().slice(0, 10);
                 const validUntilDate = new Date(now);
-                validUntilDate.setDate(validUntilDate.getDate() + 30);
+                validUntilDate.setDate(validUntilDate.getDate() + 60);
                 const validUntil = validUntilDate.toISOString().slice(0, 10);
 
                 const quoteRecord = {
@@ -4265,7 +4360,29 @@
             }
         }
 
+        function isExportLaneMode(mode) {
+            return mode === 'export' || mode === 'railExport' || mode === 'railRampExport';
+        }
+
+        function syncEmptySourceRow() {
+            const row = document.getElementById('emptySourceRow');
+            if (!row) return;
+            const hasExport = isExportLaneMode(currentMode) || lanes.some(id => {
+                const sel = document.getElementById('laneMode-' + id);
+                return sel && isExportLaneMode(sel.value);
+            });
+            row.style.display = hasExport ? 'block' : 'none';
+            if (!hasExport) document.getElementById('emptySourcePhoenix').checked = false;
+        }
+
+        function emptySourceLine() {
+            const box = document.getElementById('emptySourcePhoenix');
+            return (box && box.checked) ? '<div class="route-type">Empty Container Sourced From Phoenix AZ</div>' : '';
+        }
+
         function generateQuote() {
+            syncDropPickLocation();
+            syncEmptySourceRow();
             const customerName = document.getElementById('customerName').value || 'Customer';
 
             // Keep the truck-import triaxle placeholder in step with the destination ($150 for CA)
@@ -4286,18 +4403,13 @@
                 return;
             }
 
-            // Truck and Rail comparison (import & export) — one combined block
+            // Truck and Rail comparison (import & export) replaces lane 1's block; any
+            // additional lanes are still listed below it.
+            let railCombo = null;
             if (railComparison && (currentMode === 'import' || currentMode === 'export')) {
-                const comboHTML = (currentMode === 'export')
+                railCombo = (currentMode === 'export')
                     ? buildTruckRailExportComparison(customerName)
                     : buildTruckRailComparison(customerName);
-                if (comboHTML) {
-                    document.getElementById('quoteContent').innerHTML = comboHTML;
-                    document.getElementById('previewContainer').classList.add('show');
-                    document.getElementById('copyFeedback').classList.remove('show');
-                    setTimeout(() => { document.getElementById('previewContainer').scrollIntoView({ behavior: 'smooth' }); }, 100);
-                    return;
-                }
             }
 
             const laneList = lanes.filter(id => document.getElementById('laneLocation-' + id));
@@ -4305,11 +4417,11 @@
 
             if (laneList.length === 0) {
                 // Single quote: its own notes + footer
-                html = buildBlockForCurrentMode(customerName, null, true);
+                html = railCombo || buildBlockForCurrentMode(customerName, null, true);
             } else {
                 // Multi-lane: brand once, each lane compact (route + rates + services),
                 // then the validity banner, notes and footer once at the bottom.
-                const full1 = buildBlockForCurrentMode(customerName, null, true);
+                const full1 = railCombo || buildBlockForCurrentMode(customerName, null, true);
                 const splitIdx = full1.indexOf('<div class="validity-banner"');
                 if (splitIdx === -1) {
                     // Structure unexpected — fall back to a full block per lane.
@@ -4490,7 +4602,7 @@
             const label = document.getElementById('laneLocationLabel-' + id);
             if (label) label.textContent = laneLocationLabelFor(mode);
             document.getElementById('laneTransport-' + id).value = '0.00';
-            document.getElementById('laneFuel-' + id).value = '57';
+            document.getElementById('laneFuel-' + id).value = '62';
             document.getElementById('laneChassis-' + id).value = defaultLaneChassisFor(mode);
             const laneContainerTypeEl = document.getElementById('laneContainerType-' + id);
             if (laneContainerTypeEl) laneContainerTypeEl.value = '';
@@ -4653,15 +4765,15 @@
 
             const f = n => (Number(n) || 0).toFixed(2);
             const pct = n => (Number(n) || 0).toFixed(1);
-            const truckTotal = truckT + truckT * fscT / 100 + truckChassis;
-            const railTotal  = railT  + railT  * fscR / 100 + railChassis;
+            const truckTotal = truckT + truckT * fscT / 100 + truckChassis + extraChargesTotal(null, fscT);
+            const railTotal  = railT  + railT  * fscR / 100 + railChassis + extraChargesTotal(null, fscR);
 
             // Flags from the matching Import row
             const dl = toLocation.toLowerCase();
             const impRow = (rateData.import && rateData.import.rates)
                 ? rateData.import.rates.find(r => { const rd=(r.destination||'').toLowerCase(); return rd===dl || rd.indexOf(dl)!==-1 || dl.indexOf(rd)!==-1; })
                 : null;
-            const dropFree = impRow && impRow.dropPickFree;
+            const dropFree = impRow && impRow.dropPickFree && !dropPickCharge(null, toLocation);
             const showStorage = impRow ? !!impRow.freeStorage : true;
             const showSteamship = impRow ? !!impRow.freeStorage : true;
 
@@ -4671,6 +4783,7 @@
             if (showStorage) services.push('4 days free storage in Phoenix CY');
             services.push('No chassis split or pre-pull charges');
             services.push('Live Unload in ' + toLocation + ' (' + liveWord + ') \u2013 $97.50/hr');
+            services.push(...customTextLines());
             const servicesHTML = services.join(' - ');
             const triaxleFee = isCaLocation(toLocation) ? '150.00' : '250.00';
             const numHdr = 'text-align:right;';
@@ -4700,6 +4813,7 @@
                         <tr><td>Transport</td><td style="${col}">*$${f(truckT)}</td><td style="${col}">$${f(railT)}</td></tr>
                         <tr><td>Fuel Surcharge <span class="service-desc">(weekly review)</span></td><td style="${col}">${pct(fscT)}%</td><td style="${col}">${pct(fscR)}%</td></tr>
                         <tr><td>Chassis Fee <span class="service-desc">(flat, not daily)</span></td><td style="${col}">$${f(truckChassis)}</td><td style="${col}">$${f(railChassis)}</td></tr>
+                        ${extraChargeRows(null, toLocation, 2)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td style="text-align:right; color:#000; font-size:18px; font-weight:800;">$${f(truckTotal)}</td>
@@ -4748,15 +4862,15 @@
 
             const f = n => (Number(n) || 0).toFixed(2);
             const pct = n => (Number(n) || 0).toFixed(1);
-            const truckTotal = truckT + truckT * fscT / 100 + truckChassis;
-            const railTotal  = railT + railT * fscR / 100 + railChassis;
+            const truckTotal = truckT + truckT * fscT / 100 + truckChassis + extraChargesTotal(null, fscT);
+            const railTotal  = railT + railT * fscR / 100 + railChassis + extraChargesTotal(null, fscR);
 
             // Flags from the matching Export row
             const cl = fromCity.toLowerCase();
             const exRow = (rateData.export && rateData.export.rates)
                 ? rateData.export.rates.find(r => { const rd=(r.destination||'').toLowerCase(); return rd===cl || rd.indexOf(cl)!==-1 || cl.indexOf(rd)!==-1; })
                 : null;
-            const dropFree = exRow && exRow.dropPickFree;
+            const dropFree = exRow && exRow.dropPickFree && !dropPickCharge(null, fromCity);
             const showStorage = exRow ? !!exRow.freeStorage : true;
 
             const services = [];
@@ -4764,6 +4878,7 @@
             if (showStorage) services.push('4 days free storage in Phoenix CY');
             services.push('No chassis split or pre-pull charges');
             services.push('Live Loading in ' + fromCity + ' (2 free hours) – $97.50/hr');
+            services.push(...customTextLines());
             const servicesHTML = services.join(' - ');
             const numHdr = 'text-align:right;';
             const col = 'text-align:right; font-weight:bold;';
@@ -4779,6 +4894,7 @@
                 <div class="route-info">
                     <div class="route-from-to">${fromCity.toUpperCase()} TO PORT OF LOS ANGELES/LONG BEACH</div>
                     <div class="route-type">Truck (direct) and Rail (empty return via Phoenix U.P. Rail Ramp)</div>
+                    ${emptySourceLine()}
                 </div>
                 <table class="quote-table">
                     <thead>
@@ -4792,6 +4908,7 @@
                         <tr><td>Base Rate</td><td style="${col}">$${f(truckT)}</td><td style="${col}">$${f(railT)}</td></tr>
                         <tr><td>Fuel Surcharge <span class="service-desc">(weekly review)</span></td><td style="${col}">${pct(fscT)}%</td><td style="${col}">${pct(fscR)}%</td></tr>
                         <tr><td>Chassis Fee <span class="service-desc">(flat, not daily)</span></td><td style="${col}">$${f(truckChassis)}</td><td style="${col}">$${f(railChassis)}</td></tr>
+                        ${extraChargeRows(null, fromCity, 2)}
                         <tr class="total-row">
                             <td>Total Cost of Transportation</td>
                             <td style="text-align:right; color:#000; font-size:18px; font-weight:800;">$${f(truckTotal)}</td>
@@ -4848,7 +4965,7 @@
                 </div>
                 <div class="form-group">
                     <label>Fuel Surcharge (%)</label>
-                    <input type="number" id="laneFuel-${id}" value="57" step="0.1">
+                    <input type="number" id="laneFuel-${id}" value="62" step="0.1">
                 </div>
                 <div class="form-group">
                     <label>Chassis Fee ($)</label>
@@ -4897,6 +5014,7 @@
         }
 
         function updateLanesSectionVisibility() {
+            syncEmptySourceRow();
             const sec = document.getElementById('additionalLanesSection');
             if (sec) sec.style.display = (lanes.length > 0) ? 'block' : 'none';
         }
